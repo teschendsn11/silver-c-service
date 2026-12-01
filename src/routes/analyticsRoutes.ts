@@ -89,7 +89,16 @@ leagueRoutes.get("/:id/hall-of-fame", async (c) => {
         ORDER BY championships DESC, podiums DESC, reg_wins DESC;
       `;
       if (rows.length > 0) {
-        return c.json({ source: "database", leagueId, leaderboard: rows });
+          const leaderboard = rows.map((row: any) => ({
+            ...row,
+            // Convert your numeric columns explicitly
+            points_for: Number(row.points_for),
+            points_against: Number(row.points_against),
+            win_pct: Number(row.win_pct),
+            ppg_average: Number(row.ppg_average),
+          }));
+          console.log("Leaderboard from DB:", leaderboard);
+        return c.json({ source: "database", leagueId, leaderboard: leaderboard });
       }
     } catch {
       // fallback
